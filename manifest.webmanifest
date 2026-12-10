@@ -1,6 +1,6 @@
 {
-  "name": "メモ",
-  "short_name": "メモ",
+  "name": "reirei memo",
+  "short_name": "reirei memo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
