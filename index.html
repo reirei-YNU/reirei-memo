@@ -60,7 +60,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr)
 .tabs [data-k=perm][aria-selected=true] .n{background:var(--perm);color:#fff}
 .panel{margin-bottom:calc(12px + env(safe-area-inset-bottom))!important;flex:1;display:flex;flex-direction:column;min-height:0;background:var(--paper);margin:0 12px 12px;border:1px solid var(--line);border-radius:0 0 12px 12px;border-top:0}
 .bk{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
-.bk button,.bk label{flex:1;font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:10px;min-height:44px;display:grid;place-items:center;cursor:pointer}
+.bk{flex-wrap:wrap}
+.bk button,.bk label{flex:1 1 30%;text-align:center;padding:0 6px;font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:10px;min-height:44px;display:grid;place-items:center;cursor:pointer}
 .bk button:hover,.bk label:hover{color:var(--ink)}
 .bk input{display:none}
 .hint{font-size:13px;color:var(--mute);padding:0 14px 6px}
@@ -91,7 +92,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr)
   <div class="search"><input id="q" type="search" placeholder="メモを検索" aria-label="メモを検索"></div>
   <p class="hint" id="hint"></p>
   <ul id="list"></ul>
-  <div class="bk"><button id="exp">バックアップを保存</button><label>バックアップを読込<input id="imp" type="file" accept=".json,application/json"></label></div>
+  <div class="bk"><button id="toClaude">Claude用にコピー</button><button id="exp">ファイルに保存</button><label>ファイルから読込<input id="imp" type="file" accept=".json,application/json"></label></div>
   </div>
 </aside>
 
@@ -240,6 +241,9 @@ memos=loadLocal();renderList();renderEditor();setStatus('この端末に保存')
 // バックアップ(書き出し・読み込み)
 $('#exp').onclick=()=>{const d=new Date(),n=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(memos),null,1)],{type:'application/json'}));a.download='memo-backup-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#toClaude').onclick=async()=>{const t=JSON.stringify(Object.values(memos));
+  try{await navigator.clipboard.writeText(t);toast('コピーしました。Claudeの reirei memo で「貼り付けて読込」へ',false)}
+  catch(e){toast('コピーできませんでした。「ファイルに保存」を使ってください',false)}};
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const arr=JSON.parse(await f.text());let n=0;
     (Array.isArray(arr)?arr:Object.values(arr)).forEach(m=>{if(m&&typeof m.body==='string'&&m.id){const o=memos[m.id];if(!o||(m.updated||0)>(o.updated||0)){memos[m.id]={id:String(m.id),body:m.body,pinned:!!m.pinned,kind:m.kind==='temp'?'temp':'perm',created:+m.created||Date.now(),updated:+m.updated||Date.now()};n++}}});
